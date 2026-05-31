@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Gabarito RVPM2 - Geometria e Sistemas</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+
+<script src="https://www.desmos.com/api/v1.8/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1565c0; --primary-hover: #0d47a1;
+    --bg: #eceff1; --card-bg: #ffffff;
+    --text-main: #263238; --text-muted: #546e7a;
+    --border: #cfd8dc; --success: #2e7d32;
+    --error: #c62828; --step-bg: #f8f9fa;
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Ubuntu', sans-serif; }
+  body { background: var(--bg); color: var(--text-main); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; padding-top: 55px; }
+  
+  /* ====== BARRA DE NAVEGAÇÃO SUPERIOR (QUICK NAV) ====== */
+  .quick-nav {
+    position: fixed; top: 0; left: 0; width: 100%; height: 55px;
+    background: var(--card-bg); border-bottom: 3px solid var(--primary);
+    display: flex; align-items: center; padding: 0 15px; gap: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000;
+    overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+  }
+  .quick-nav::-webkit-scrollbar { display: none; }
+  
+  .nav-btn {
+    background: transparent; border: 2px solid var(--border); color: var(--text-muted);
+    font-weight: 700; font-size: 1rem; border-radius: 6px; padding: 6px 14px;
+    cursor: pointer; transition: 0.2s; flex-shrink: 0;
+  }
+  .nav-btn:hover { background: #e3f2fd; border-color: var(--primary); color: var(--primary); }
+  .nav-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+  /* ====== CONTAINER TELA CHEIA ====== */
+  .container { flex: 1; width: 96%; max-width: 1400px; margin: 20px auto; }
+  
+  .slide { display: none; animation: fadeIn 0.4s ease; }
+  .slide.active { display: block; }
+
+  .q-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; margin-bottom: 20px; }
+  .q-header { background: #fafafa; padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 15px; }
+  .q-num { background: var(--primary); color: white; font-weight: bold; font-size: 1.3rem; min-width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 8px; flex-shrink: 0; padding: 0 10px; }
+  .q-title { font-weight: 700; font-size: 1.25rem; }
+  .q-body { padding: 25px; }
+  .q-problem { font-size: 1.2rem; margin-bottom: 20px; color: #37474f; }
+
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+  .tab-btn { padding: 8px 16px; border: none; background: transparent; font-weight: bold; color: var(--text-muted); cursor: pointer; border-radius: 6px; transition: 0.2s; white-space: nowrap; font-size: 1.05rem;}
+  .tab-btn:hover { background: #e3f2fd; color: var(--primary); }
+  .tab-btn.active { background: var(--primary); color: white; }
+  .tab-content { display: none; animation: fadeIn 0.3s ease; }
+  .tab-content.active { display: block; }
+
+  .interactive-area { background: var(--step-bg); padding: 20px; border-radius: 8px; border: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .interactive-area input { flex: 1; min-width: 200px; padding: 14px; border: 2px solid #b0bec5; border-radius: 6px; font-size: 1.1rem; }
+  .interactive-area input:focus { border-color: var(--primary); outline: none; }
+  
+  .btn { padding: 14px 24px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 1.05rem; }
+  .btn-check { background: var(--primary); color: white; }
+  .btn-check:hover { background: var(--primary-hover); }
+  .btn-steps { background: transparent; border: 2px solid var(--primary); color: var(--primary); width: 100%; margin-top: 10px; }
+  .btn-steps:hover { background: #e3f2fd; }
+  
+  .feedback { font-weight: bold; display: none; width: 100%; margin-top: 10px; font-size: 1.2rem; }
+  .feedback.correct { color: var(--success); display: block; }
+  .feedback.incorrect { color: var(--error); display: block; }
+
+  .solution-steps { display: none; margin-top: 20px; }
+  .solution-steps.active { display: block; animation: fadeIn 0.5s ease; }
+  .step { margin-bottom: 15px; padding: 20px; border-left: 4px solid var(--primary); background: #fff; border-radius: 0 8px 8px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+  .step-label { color: var(--primary); font-size: 1rem; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+  .step-desc { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.6; }
+  .step-math { font-size: 1.2rem; overflow-x: auto; background: var(--step-bg); padding: 15px; border-radius: 6px; }
+  .final-answer { margin-top: 20px; padding: 20px; background: #e8f5e9; border-left: 5px solid var(--success); font-weight: bold; font-size: 1.25rem; color: #1b5e20; border-radius: 0 8px 8px 0; }
+
+  /* ====== WIDGETS TELA CHEIA ====== */
+  .widget-container { width: 100%; height: 60vh; min-height: 400px; margin: 20px 0; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; }
+
+  /* ====== PLAYER GEOMÉTRICO (SVG RESPONSIVO) ====== */
+  .geom-player { border: 2px solid var(--border); border-radius: 8px; background: #fff; overflow: hidden; margin-bottom: 20px;}
+  .geom-canvas { width: 100%; height: 55vh; min-height: 350px; display: flex; justify-content: center; align-items: center; background: #f8f9fa; border-bottom: 1px solid var(--border); padding: 20px;}
+  .geom-canvas svg { width: 100%; height: 100%; max-width: 800px; overflow: visible; }
+  .geom-controls { display: flex; align-items: center; justify-content: space-between; padding: 15px 25px; background: #fff; flex-wrap: wrap; gap: 15px;}
+  .geom-text { flex: 1; text-align: center; font-weight: 600; color: var(--text-main); font-size: 1.15rem; min-width: 250px;}
+  .btn-geom { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 1rem;}
+  .btn-geom:hover { background: var(--primary-hover); }
+  .btn-geom:disabled { background: #cfd8dc; cursor: not-allowed; }
+  
+  .step-elem { transition: opacity 0.4s ease; opacity: 0; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<nav class="quick-nav" id="topNav">
+  <button class="nav-btn active" id="nav-btn-1" onclick="goToSlide(1)">Q1</button>
+  <button class="nav-btn" id="nav-btn-2" onclick="goToSlide(2)">Q2</button>
+  <button class="nav-btn" id="nav-btn-3" onclick="goToSlide(3)">Q3</button>
+  <button class="nav-btn" id="nav-btn-4" onclick="goToSlide(4)">Q4</button>
+  <button class="nav-btn" id="nav-btn-5" onclick="goToSlide(5)">Q5</button>
+  <button class="nav-btn" id="nav-btn-6" onclick="goToSlide(6)">Q6</button>
+  <button class="nav-btn" id="nav-btn-7" onclick="goToSlide(7)">Q7</button>
+  <button class="nav-btn" id="nav-btn-8" onclick="goToSlide(8)">Q8</button>
+  <button class="nav-btn" id="nav-btn-9" onclick="goToSlide(9)">Q9</button>
+  <button class="nav-btn" id="nav-btn-10" onclick="goToSlide(10)">Q10</button>
+  <button class="nav-btn" id="nav-btn-11" onclick="goToSlide(11)">Q11</button>
+  <button class="nav-btn" id="nav-btn-12" onclick="goToSlide(12)">Q12</button>
+  <button class="nav-btn" id="nav-btn-13" onclick="goToSlide(13)">Q13</button>
+  <button class="nav-btn" id="nav-btn-14" onclick="goToSlide(14)">Q14</button>
+  <button class="nav-btn" id="nav-btn-15" onclick="goToSlide(15)">Q15</button>
+  <button class="nav-btn" id="nav-btn-16" onclick="goToSlide(16)">Q16</button>
+  <button class="nav-btn" id="nav-btn-17" onclick="goToSlide(17)">Q17</button>
+  <button class="nav-btn" id="nav-btn-18" onclick="goToSlide(18)">Q18</button>
+  <button class="nav-btn" id="nav-btn-19" onclick="goToSlide(19)">Q19</button>
+  <button class="nav-btn" id="nav-btn-20" onclick="goToSlide(20)">Q20</button>
+</nav>
+
+<div class="container">
+
+  <div class="slide active" id="slide-1">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 1</div><div class="q-title">Representação Gráfica de Sistemas</div></div>
+      <div class="q-body">
+        <div class="q-problem">Represente graficamente as soluções dos sistemas. Navegue pelas abas abaixo e use o gráfico para achar o ponto de encontro. Classifique cada sistema.</div>
+        <div class="widget-container" id="desmos-calculator"></div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTabWithDesmos('slide-1', 'tab-1a', this, '2x+y=0', '3x+y=-2')">Letra A</button>
+          <button class="tab-btn" onclick="switchTabWithDesmos('slide-1', 'tab-1b', this, 'x+2y=3', '2x+4y=8')">Letra B</button>
+          <button class="tab-btn" onclick="switchTabWithDesmos('slide-1', 'tab-1c', this, 'x+y=3', '2x+2y=6')">Letra C</button>
+          <button class="tab-btn" onclick="switchTabWithDesmos('slide-1', 'tab-1d', this, '2x+y=-9', 'x+6y=1')">Letra D</button>
+        </div>
+
+        <div id="tab-1a" class="tab-content active">
+          <div class="step-math" style="margin-bottom: 15px;">$$ \begin{cases} 2x+y=0 \\ 3x+y=-2 \end{cases} $$</div>
+          <div class="interactive-area"><input type="text" placeholder="Qual a solução? Ex: (-2, 4)" data-answer="(-2,4)"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+          <div class="solution-steps">
+            <div class="step"><div class="step-label">Passo 1: Isolar a letra sozinha</div><div class="step-desc">Para achar onde as retas se cruzam, o jeito mais prático é isolar a letra que não tem número grudado. No caso, isolamos o 'y' nas duas equações mudando o x de lado.</div><div class="step-math">Eq 1: $y = -2x$<br>Eq 2: $y = -3x - 2$</div></div>
+            <div class="step"><div class="step-label">Passo 2: Igualdade de Retas</div><div class="step-desc">Se o valor de $y$ é igual para as duas retas no ponto de encontro, as expressões também são iguais.</div><div class="step-math">$-2x = -3x - 2$<br>$-2x + 3x = -2 \Rightarrow x = -2$</div></div>
+            <div class="step"><div class="step-label">Passo 3: Achar a altura (y)</div><div class="step-math">$y = -2 \times (-2) \Rightarrow y = 4$</div></div>
+            <div class="final-answer">A solução é a coordenada $(-2, 4)$. Como existe apenas um único ponto onde elas se encostam, é um sistema <b>Possível e Determinado</b>.</div>
+          </div>
+        </div>
+        <div id="tab-1b" class="tab-content">
+          <div class="step-math" style="margin-bottom: 15px;">$$ \begin{cases} x+2y=3 \\ 2x+4y=8 \end{cases} $$</div>
+          <div class="interactive-area"><input type="text" placeholder="Solução? (Olhe o gráfico)" data-answer="impossível,impossivel,paralela,sem solução,semsolucao"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+          <div class="solution-steps">
+            <div class="step"><div class="step-label">A Contradição Algébrica</div><div class="step-desc">A primeira equação pede que $x+2y = 3$. Se dividirmos a segunda inteira por 2, teremos: $x+2y = 4$. Ora, é impossível que a exata mesma soma dê resultados diferentes!</div></div>
+            <div class="final-answer">O gráfico mostra retas paralelas. Sem ponto de encontro, não há solução. É um <b>Sistema Impossível</b>.</div>
+          </div>
+        </div>
+        <div id="tab-1c" class="tab-content">
+          <div class="step-math" style="margin-bottom: 15px;">$$ \begin{cases} x+y=3 \\ 2x+2y=6 \end{cases} $$</div>
+          <div class="interactive-area"><input type="text" placeholder="Solução?" data-answer="indeterminado,infinitas,coincidentes"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+          <div class="solution-steps">
+            <div class="step"><div class="step-label">A Equação Disfarçada</div><div class="step-desc">Se você pegar a primeira equação inteira e multiplicar todos os termos por 2, ela vira $2x+2y=6$, exatamente a segunda equação. É a mesma reta desenhada por cima.</div></div>
+            <div class="final-answer">Se as retas estão coladas, o resultado são infinitas soluções. Classificamos como <b>Possível e Indeterminado</b>.</div>
+          </div>
+        </div>
+        <div id="tab-1d" class="tab-content">
+          <div class="step-math" style="margin-bottom: 15px;">$$ \begin{cases} 2x+y=-9 \\ x+6y=1 \end{cases} $$</div>
+          <div class="interactive-area"><input type="text" placeholder="Qual a solução?" data-answer="(-5,1)"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+          <div class="solution-steps">
+            <div class="step"><div class="step-label">Passo 1: Método da Substituição</div><div class="step-math">Isolando x na 2ª: $x = 1 - 6y$</div></div>
+            <div class="step"><div class="step-label">Passo 2: Injeção</div><div class="step-math">Substituindo na 1ª: $2 \times (1 - 6y) + y = -9$<br>$2 - 12y + y = -9 \Rightarrow -11y = -11 \Rightarrow y = 1$</div></div>
+            <div class="step"><div class="step-label">Passo 3: Finalização</div><div class="step-math">$x = 1 - 6(1) \Rightarrow x = -5$</div></div>
+            <div class="final-answer">Temos um único ponto numérico de cruzamento, logo a solução $(-5, 1)$ forma um sistema <b>Possível e Determinado</b>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-2">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 2</div><div class="q-title">Condição de Paralelismo (Sistema Impossível)</div></div>
+      <div class="q-body">
+        <div class="q-problem">Dado o sistema abaixo, determine qual o valor numérico que a letra $m$ deve assumir para que o sistema não tenha solução (seja <b>impossível</b>): <br><br>$$ \begin{cases} 7x - 2y = 3 \\ mx + 6y = 4 \end{cases} $$</div>
+        <div class="interactive-area"><input type="text" placeholder="Qual o valor de m?" data-answer="-21"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">A Regra da Impossibilidade</div><div class="step-desc">Para que retas sejam paralelas (nunca se cruzem), a proporção entre os coeficientes de $x$ tem que ser igual à proporção dos coeficientes de $y$.</div><div class="step-math">$$\frac{7}{m} = \frac{-2}{6}$$</div></div>
+          <div class="step"><div class="step-label">Calculando</div><div class="step-desc">Multiplicamos cruzado:</div><div class="step-math">$-2 \times m = 7 \times 6$<br>$-2m = 42$</div></div>
+          <div class="final-answer">Dividindo $42$ por $-2$, chegamos a $m = -21$.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-3">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 3</div><div class="q-title">Sistema Indeterminado (Infinitas Soluções)</div></div>
+      <div class="q-body">
+        <div class="q-problem">Determine $a$ e $b$ para que o sistema seja uma mesma reta colada na outra (<b>possível e indeterminado</b>): <br><br>$$ \begin{cases} ax - 2y = 4 \\ 4x + 8y = b+2 \end{cases} $$</div>
+        <div class="interactive-area"><input type="text" placeholder="Respostas (ex: a=-1, b=-18)" data-answer="-1,-18"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">A Regra do Indeterminado</div><div class="step-desc">Tudo deve ser proporcional para que seja a mesma reta.</div><div class="step-math">$$\frac{a}{4} = \frac{-2}{8} = \frac{4}{b+2}$$</div></div>
+          <div class="step"><div class="step-label">Calculando 'a' e 'b' cruzado</div><div class="step-math">$\frac{a}{4} = \frac{-2}{8} \Rightarrow 8a = -8 \Rightarrow a = -1$</div><div class="step-math">$\frac{-2}{8} = \frac{4}{b+2} \Rightarrow -2(b + 2) = 32 \Rightarrow -2b - 4 = 32 \Rightarrow -2b = 36 \Rightarrow b = -18$</div></div>
+          <div class="final-answer">Os valores que tornam as retas clones perfeitas são $a = -1$ e $b = -18$.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-4">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 4</div><div class="q-title">Sistema Determinado (Ponto Único)</div></div>
+      <div class="q-body">
+        <div class="q-problem">Determine $m$ para que o sistema seja <b>possível e determinado</b> (ou seja, as retas são obrigadas a se cruzar): <br><br>$$ \begin{cases} 3x + 2y = 1 \\ mx - 4y = 8 \end{cases} $$</div>
+        <div class="interactive-area"><input type="text" placeholder="O m não pode ser qual número? (m ≠ ?)" data-answer="-6"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">A Regra do Choque (Cruzamento)</div><div class="step-desc">Para forçar o cruzamento, exigimos que a inclinação delas seja **diferente** ($\neq$).</div><div class="step-math">$$\frac{3}{m} \neq \frac{2}{-4}$$</div></div>
+          <div class="step"><div class="step-label">Calculando a Restrição</div><div class="step-math">$2 \times m \neq 3 \times (-4)$<br>$2m \neq -12 \Rightarrow m \neq -6$</div></div>
+          <div class="final-answer">O sistema funcionará muito bem desde que a letra m seja qualquer número diferente de -6.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-5">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 5</div><div class="q-title">Modelagem Matemática: Frações</div></div>
+      <div class="q-body">
+        <div class="q-problem">A soma dos termos de um número racional é 13. Somando uma unidade a cada termo, o novo número obtido equivale a $\frac{1}{2}$. Que número racional original é esse?</div>
+        <div class="interactive-area"><input type="text" placeholder="Digite a fração (ex: 4/9)" data-answer="4/9"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Tradução das Palavras para Álgebra</div><div class="step-desc">"Número racional" é uma fração (Numerador $p$ e Denominador $q$).</div><div class="step-math">$$ \begin{cases} p + q = 13 \\ \frac{p+1}{q+1} = \frac{1}{2} \end{cases} $$</div></div>
+          <div class="step"><div class="step-label">Limpando a segunda equação</div><div class="step-math">$2(p+1) = 1(q+1)$<br>$2p+2 = q+1 \Rightarrow \mathbf{q = 2p + 1}$</div></div>
+          <div class="step"><div class="step-label">A Substituição de Volta</div><div class="step-math">$p + \mathbf{(2p+1)} = 13$<br>$3p = 12 \Rightarrow p = 4$</div></div>
+          <div class="final-answer">Se o número de cima ($p$) é 4, a soma diz que o de baixo ($q$) é 9. A fração racional é **$\frac{4}{9}$**.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-6">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 6</div><div class="q-title">Modelagem Matemática: O Tempo</div></div>
+      <div class="q-body">
+        <div class="q-problem">Daqui a um ano, Isabel terá seis vezes a idade de Fernanda. Daqui a dez anos, Isabel terá o triplo. O problema quer saber: Quantos anos Isabel tem <b>hoje</b>?</div>
+        <div class="interactive-area"><input type="text" placeholder="Qual a idade atual da Isabel?" data-answer="35"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">A Lei de Ouro do Tempo e as Letras</div><div class="step-desc">Seja **I** a idade atual da Isabel e **F** a da Fernanda. O tempo avança para as duas pessoas na mesma proporção!</div><div class="step-math">Cenário (Daqui a 1 ano): $I + 1 = 6 \times (F + 1)$<br>Cenário (Daqui a 10 anos): $I + 10 = 3 \times (F + 10)$</div></div>
+          <div class="step"><div class="step-label">Chuveirinho e Isolamento</div><div class="step-math">Eq 1: $I + 1 = 6F + 6 \Rightarrow \mathbf{I = 6F + 5}$<br>Eq 2: $I + 10 = 3F + 30 \Rightarrow \mathbf{I = 3F + 20}$</div></div>
+          <div class="step"><div class="step-label">Igualando Isabel com Isabel</div><div class="step-math">$6F + 5 = 3F + 20$<br>$3F = 15 \Rightarrow F = 5$</div></div>
+          <div class="final-answer">Se Fernanda tem 5, a Isabel tem $I = 6 \times (5) + 5$. Logo, **Isabel tem hoje 35 anos.**</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-7">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 7</div><div class="q-title">Modelagem Matemática: Base 10</div></div>
+      <div class="q-body">
+        <div class="q-problem">Um número é composto de dois algarismos, onde a soma dos seus valores isolados é 12. Se invertermos a ordem dos algarismos, criamos um novo número que é 54 unidades maior que o antigo. Que número original é esse?</div>
+        <div class="interactive-area"><input type="text" placeholder="Qual o número original?" data-answer="39"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">O Segredo do Sistema Decimal</div><div class="step-desc">Um número genérico de dois dígitos (dezena x, unidade y) se escreve **$10x + y$**. O número invertido se escreve **$10y + x$**.</div><div class="step-math">$$ \begin{cases} x+y=12 \\ 10y+x = 10x+y + 54 \end{cases} $$</div></div>
+          <div class="step"><div class="step-label">Arrumação da 2ª equação</div><div class="step-math">$10y - y + x - 10x = 54 \Rightarrow 9y - 9x = 54$<br>Dividindo tudo por 9: **$y - x = 6$**</div></div>
+          <div class="step"><div class="step-label">O Sistema Final</div><div class="step-desc">Temos $x+y=12$ e $-x+y=6$. Somando verticalmente, o $x$ cancela. Fica $2y = 18 \Rightarrow y = 9$.</div></div>
+          <div class="final-answer">O $y$ é 9 e o $x$ é 3. O número original (dezena X, unidade Y) é **39**.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-8">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 8</div><div class="q-title">Unidades de Ângulos</div></div>
+      <div class="q-body">
+        <div class="q-problem">Navegue pelas abas, use a equivalência central de que **360° = 400 grados = 2π radianos** e responda:</div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('slide-8', 'tab-8a', this)">Letra A</button>
+          <button class="tab-btn" onclick="switchTab('slide-8', 'tab-8b', this)">Letra B</button>
+          <button class="tab-btn" onclick="switchTab('slide-8', 'tab-8c', this)">Letra C</button>
+          <button class="tab-btn" onclick="switchTab('slide-8', 'tab-8d', this)">Letra D</button>
+        </div>
+        <div id="tab-8a" class="tab-content active">
+          <div class="step-math" style="margin-bottom: 15px;">a) Converta 108° para grados.</div>
+          <div class="interactive-area"><input type="text" placeholder="Resposta em grados" data-answer="120"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+          <div class="solution-steps"><div class="step"><div class="step-desc">A proporção de Graus (360) para Grados (400) é multiplicar por $\frac{400}{360}$, que simplificado vira $\frac{10}{9}$.</div><div class="step-math">$108 \times \frac{10}{9} = \frac{1080}{9} = \mathbf{120^g}$</div></div></div>
+        </div>
+        <div id="tab-8b" class="tab-content">
+          <div class="step-math" style="margin-bottom: 15px;">b) Converta 315° para radianos.</div>
+          <div class="interactive-area"><input type="text" placeholder="Use 'pi' (ex: 5pi/3)" data-answer="7pi/4"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+          <div class="solution-steps"><div class="step"><div class="step-desc">Meia volta ($180^{\circ}$) equivale a $\pi$. Multiplicamos por $\frac{\pi}{180}$ e simplificamos a fração.</div><div class="step-math">$315 \times \frac{\pi}{180} = \mathbf{\frac{7\pi}{4}\ rad}$</div></div></div>
+        </div>
+        <div id="tab-8c" class="tab-content">
+          <div class="step-math" style="margin-bottom: 15px;">c) Converta 160 grados para graus.</div>
+          <div class="interactive-area"><input type="text" placeholder="Em graus" data-answer="144"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+          <div class="solution-steps"><div class="step"><div class="step-desc">Processo inverso da Letra A. Multiplicamos por $\frac{360}{400}$, que simplificado é $\frac{9}{10}$.</div><div class="step-math">$160 \times \frac{9}{10} = \mathbf{144^{\circ}}$</div></div></div>
+        </div>
+        <div id="tab-8d" class="tab-content">
+          <div class="step-math" style="margin-bottom: 15px;">d) Converta 240 grados para radianos.</div>
+          <div class="interactive-area"><input type="text" placeholder="Use 'pi' na resposta" data-answer="6pi/5"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+          <div class="solution-steps"><div class="step"><div class="step-desc">A proporção de grados (400) para radianos ($2\pi$) é multiplicar por $\frac{2\pi}{400}$, que simplificado é $\frac{\pi}{200}$.</div><div class="step-math">$240 \times \frac{\pi}{200} = \mathbf{\frac{6\pi}{5}\ rad}$</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-9">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 9</div><div class="q-title">Cálculo de Bissetriz</div></div>
+      <div class="q-body">
+        <div class="q-problem">A semirreta OP é a bissetriz do ângulo AÔB. Sabendo que os pontos A, O e C estão alinhados na mesma reta, e que CÔB = 130°, BÔP = $(x+15)$° e PÔA = $(40-y)$°, determine o valor exato da conta $y - x$.</div>
+        <div class="interactive-area"><input type="text" placeholder="Qual o resultado final?" data-answer="5"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Passo 1: A Dedução da Linha Reta</div><div class="step-desc">Pontos alinhados formam meia-volta (180°). Se CÔB ocupa 130°, sobra para o ângulo AÔB o total de $180^{\circ} - 130^{\circ} = \mathbf{50^{\circ}}$.</div></div>
+          <div class="step"><div class="step-label">Passo 2: A Missão da Bissetriz</div><div class="step-desc">A bissetriz divide o ângulo de 50° exatamente na metade. Logo, tanto o BÔP quanto o PÔA equivalem a **25°**.</div></div>
+          <div class="step"><div class="step-label">Passo 3: Fechando as Incógnitas</div><div class="step-math">Cálculo de X: $x + 15 = 25 \Rightarrow \mathbf{x = 10}$<br>Cálculo de Y: $40 - y = 25 \Rightarrow \mathbf{y = 15}$</div></div>
+          <div class="final-answer">O desafio pede o valor de $y - x$. Trocando os números: $15 - 10 = \mathbf{5}$.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-10">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 10</div><div class="q-title">Cópia de Ângulo (Simulador de Compasso)</div></div>
+      <div class="q-body">
+        <div class="q-problem">Utilizando apenas compasso e régua, observe passo a passo como posicionar a **ponta seca** e o **grafite** para construir um ângulo P$\hat{Q}$R congruente (igual) ao original. Avance a animação.</div>
+        
+        <div class="geom-player">
+          <div class="geom-canvas">
+            <svg id="svg-q10" viewBox="0 0 500 300">
+              <g class="step-elem" data-min-step="0">
+                <line x1="40" y1="240" x2="160" y2="240" stroke="#263238" stroke-width="3"/><line x1="40" y1="240" x2="130" y2="120" stroke="#263238" stroke-width="3"/>
+                <circle cx="40" cy="240" r="5" fill="#263238"/><text x="25" y="260" font-weight="bold" font-size="16">B</text>
+                <line x1="280" y1="240" x2="460" y2="240" stroke="#263238" stroke-width="3"/>
+                <circle cx="280" cy="240" r="5" fill="#263238"/><text x="265" y="260" font-weight="bold" font-size="16">Q</text>
+              </g>
+              <g class="step-elem" data-min-step="1">
+                <path d="M 120 240 A 80 80 0 0 0 88 176" stroke="#e53935" stroke-width="4" fill="none" stroke-dasharray="6"/>
+                <circle cx="120" cy="240" r="4" fill="#e53935"/><circle cx="88" cy="176" r="4" fill="#e53935"/>
+              </g>
+              <g class="step-elem" data-min-step="2">
+                <path d="M 360 240 A 80 80 0 0 0 310 160" stroke="#e53935" stroke-width="4" fill="none" stroke-dasharray="6"/>
+                <circle cx="360" cy="240" r="4" fill="#e53935"/>
+              </g>
+              <g class="step-elem" data-min-step="3">
+                <line x1="120" y1="240" x2="88" y2="176" stroke="#1e88e5" stroke-width="3" stroke-dasharray="4"/>
+              </g>
+              <g class="step-elem" data-min-step="4">
+                <line x1="360" y1="240" x2="328" y2="176" stroke="#1e88e5" stroke-width="3" stroke-dasharray="4"/>
+                <circle cx="328" cy="176" r="6" fill="#1e88e5"/>
+              </g>
+              <g class="step-elem" data-min-step="5">
+                <line x1="280" y1="240" x2="368" y2="122" stroke="#43a047" stroke-width="4"/>
+              </g>
+            </svg>
+          </div>
+          <div class="geom-controls">
+            <button class="btn-geom" id="btn-prev-q10" onclick="changeGeomStep('q10', -1)">◂ Passado</button>
+            <div class="geom-text" id="text-q10">Passo 0: Ângulo original e a nova reta base.</div>
+            <button class="btn-geom" id="btn-next-q10" onclick="changeGeomStep('q10', 1)">Próximo Passo ▸</button>
+          </div>
+        </div>
+        
+        <button class="btn btn-steps" onclick="toggleSteps(this)" style="margin-top:0">Ver Guia Detalhado do Compasso</button>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Construção Prática</div><div class="step-desc">
+            <b>1.</b> Coloque a <b>ponta seca</b> (agulha) no vértice original <b>B</b>. Abra o compasso e faça um arco cortando as duas linhas.<br>
+            <b>2.</b> Com a mesma abertura, posicione a <b>ponta seca</b> no vértice <b>Q</b> e trace um arco longo (uma meia-lua).<br>
+            <b>3.</b> Volte ao original. Coloque a <b>ponta seca</b> num corte e o <b>grafite</b> no outro para medir a "boca" do ângulo (linha tracejada).<br>
+            <b>4.</b> Trave a abertura. Vá para o desenho novo, coloque a <b>ponta seca</b> onde o arco cruzou o chão e faça um traço marcando um <b>X</b> sobre o arco maior.<br>
+            <b>5.</b> Use a régua para ligar o vértice <b>Q</b> até ao <b>X</b> recém-criado. O ângulo foi clonado!
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-11">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 11</div><div class="q-title">A Arte da Mediatriz (Simulador de Compasso)</div></div>
+      <div class="q-body">
+        <div class="q-problem">Avance os passos e aprenda onde posicionar a **ponta seca** para cortar uma linha exatamente na metade, criando uma Mediatriz de 90° graus.</div>
+        
+        <div class="geom-player">
+          <div class="geom-canvas">
+            <svg id="svg-q11" viewBox="0 0 500 400">
+              <g class="step-elem" data-min-step="0">
+                <line x1="120" y1="200" x2="380" y2="200" stroke="#263238" stroke-width="4"/>
+                <circle cx="120" cy="200" r="5"/><text x="95" y="205" font-weight="bold" font-size="18">A</text>
+                <circle cx="380" cy="200" r="5"/><text x="395" y="205" font-weight="bold" font-size="18">B</text>
+              </g>
+              <g class="step-elem" data-min-step="1">
+                <circle cx="120" cy="200" r="180" stroke="#e53935" stroke-width="3" fill="none" stroke-dasharray="8"/>
+              </g>
+              <g class="step-elem" data-min-step="2">
+                <circle cx="380" cy="200" r="180" stroke="#1e88e5" stroke-width="3" fill="none" stroke-dasharray="8"/>
+              </g>
+              <g class="step-elem" data-min-step="3">
+                <circle cx="250" cy="75" r="7" fill="#fbc02d"/><circle cx="250" cy="325" r="7" fill="#fbc02d"/>
+              </g>
+              <g class="step-elem" data-min-step="4">
+                <line x1="250" y1="30" x2="250" y2="370" stroke="#43a047" stroke-width="4"/>
+                <rect x="250" y="180" width="20" height="20" fill="none" stroke="#263238" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+          <div class="geom-controls">
+            <button class="btn-geom" id="btn-prev-q11" onclick="changeGeomStep('q11', -1)">◂ Passado</button>
+            <div class="geom-text" id="text-q11">Passo 0: A linha de um triângulo pronta a cortar.</div>
+            <button class="btn-geom" id="btn-next-q11" onclick="changeGeomStep('q11', 1)">Próximo Passo ▸</button>
+          </div>
+        </div>
+
+        <button class="btn btn-steps" onclick="toggleSteps(this)" style="margin-top:0">Ver Guia Detalhado do Compasso</button>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Construção Prática</div><div class="step-desc">
+            <b>1.</b> Posicione a <b>ponta seca</b> em <b>A</b>. Abra o compasso visivelmente mais do que a metade da reta. Trace uma grande meia-lua vermelha.<br>
+            <b>2.</b> REGRA DE OURO: Não altere a abertura! Ponha a <b>ponta seca</b> em <b>B</b> e trace a meia-lua azul.<br>
+            <b>3.</b> As duas luas cruzaram-se, formando um ponto de interseção (<b>X</b>) no topo e outro no chão.<br>
+            <b>4.</b> Alinhe a régua e conecte os pontos de interseção. A linha verde cortou a reta em exatos 90°!
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-12">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 12</div><div class="q-title">Construção: 15 Graus do Zero</div></div>
+      <div class="q-body">
+        <div class="q-problem">Siga a lógica visual abaixo de como a matemática fraciona um ângulo usando marcações precisas de **ponta seca** até achar exatamente 15°.</div>
+        
+        <div class="geom-player">
+          <div class="geom-canvas">
+            <svg id="svg-q12" viewBox="0 0 500 350">
+              <g class="step-elem" data-min-step="0">
+                <line x1="80" y1="280" x2="420" y2="280" stroke="#263238" stroke-width="4"/>
+                <circle cx="80" cy="280" r="5"/><text x="55" y="290" font-weight="bold" font-size="18">V</text>
+              </g>
+              <g class="step-elem" data-min-step="1">
+                <path d="M 280 280 A 200 200 0 0 0 160 96" stroke="#9e9e9e" stroke-width="3" fill="none" stroke-dasharray="6"/>
+                <circle cx="280" cy="280" r="5" fill="#9e9e9e"/>
+              </g>
+              <g class="step-elem" data-min-step="2">
+                <path d="M 230 110 A 200 200 0 0 0 150 160" stroke="#e53935" stroke-width="3" fill="none" stroke-dasharray="6"/>
+                <circle cx="180" cy="106" r="6" fill="#e53935"/>
+              </g>
+              <g class="step-elem" data-min-step="3">
+                <line x1="80" y1="280" x2="230" y2="20" stroke="#e53935" stroke-width="2" stroke-dasharray="5"/>
+                <text x="210" y="50" fill="#e53935" font-weight="bold" font-size="16">60°</text>
+              </g>
+              <g class="step-elem" data-min-step="4">
+                <path d="M 180 106 A 150 150 0 0 1 310 140" stroke="#1e88e5" stroke-width="3" fill="none" stroke-dasharray="5"/>
+              </g>
+              <g class="step-elem" data-min-step="5">
+                <path d="M 280 280 A 150 150 0 0 0 310 140" stroke="#1e88e5" stroke-width="3" fill="none" stroke-dasharray="5"/>
+                <circle cx="253" cy="180" r="6" fill="#1e88e5"/>
+              </g>
+              <g class="step-elem" data-min-step="6">
+                <line x1="80" y1="280" x2="350" y2="124" stroke="#1e88e5" stroke-width="2" stroke-dasharray="5"/>
+                <text x="360" y="124" fill="#1e88e5" font-weight="bold" font-size="16">30°</text>
+                <circle cx="253" cy="180" r="5" fill="#1e88e5"/>
+              </g>
+              <g class="step-elem" data-min-step="7">
+                <path d="M 253 180 A 130 130 0 0 1 360 220" stroke="#fbc02d" stroke-width="3" fill="none" stroke-dasharray="5"/>
+              </g>
+              <g class="step-elem" data-min-step="8">
+                <path d="M 280 280 A 130 130 0 0 0 360 220" stroke="#fbc02d" stroke-width="3" fill="none" stroke-dasharray="5"/>
+                <circle cx="316" cy="216" r="7" fill="#fbc02d"/>
+              </g>
+              <g class="step-elem" data-min-step="9">
+                <line x1="80" y1="280" x2="420" y2="189" stroke="#43a047" stroke-width="4"/>
+                <text x="430" y="195" fill="#43a047" font-weight="bold" font-size="18">15°</text>
+              </g>
+            </svg>
+          </div>
+          <div class="geom-controls">
+            <button class="btn-geom" id="btn-prev-q12" onclick="changeGeomStep('q12', -1)">◂ Passado</button>
+            <div class="geom-text" id="text-q12">Passo 0: A reta base com vértice inicial.</div>
+            <button class="btn-geom" id="btn-next-q12" onclick="changeGeomStep('q12', 1)">Próximo Passo ▸</button>
+          </div>
+        </div>
+
+        <button class="btn btn-steps" onclick="toggleSteps(this)" style="margin-top:0">Ver Guia Detalhado do Compasso</button>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Construção Prática</div><div class="step-desc">
+            <b>1.</b> <b>Ponta seca</b> no vértice <b>V</b>. Trace um grande arco cinzento subindo a partir da linha.<br>
+            <b>2.</b> Mantenha a abertura! <b>Ponta seca</b> onde o arco tocou o chão. Faça um corte sobre o arco cinzento. Esse <b>X</b> marca os 60°.<br>
+            <b>3.</b> Para achar 30°: <b>Ponta seca</b> no corte do chão, faça um pequeno arco. <b>Ponta seca</b> na marca dos 60°, corte esse arco. Ligando ao vértice, achamos a linha de 30°.<br>
+            <b>4.</b> Última Bissetriz (15°): <b>Ponta seca</b> na marca do chão, faça um arco. <b>Ponta seca</b> onde a linha de 30° cruzou o arco original, e corte-o.<br>
+            <b>5.</b> O último <b>X</b> marca a metade de 30. Ligue ao vértice e encontre os 15° perfeitamente construídos!
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-13">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 13</div><div class="q-title">Construção: 135 Graus (Simulador de Compasso)</div></div>
+      <div class="q-body">
+        <div class="q-problem">Aprenda a fatiar uma linha com a **ponta seca** para construir a Perpendicular (90) e a Bissetriz (45) lado a lado, gerando os 135°.</div>
+        
+        <div class="geom-player">
+          <div class="geom-canvas">
+            <svg id="svg-q13" viewBox="0 0 500 350">
+              <g class="step-elem" data-min-step="0">
+                <line x1="30" y1="280" x2="470" y2="280" stroke="#263238" stroke-width="4"/>
+                <circle cx="250" cy="280" r="5"/><text x="245" y="305" font-weight="bold" font-size="18">V</text>
+              </g>
+              <g class="step-elem" data-min-step="1">
+                <path d="M 250 280 A 100 100 0 0 1 150 280" stroke="#9e9e9e" stroke-width="3" fill="none" stroke-dasharray="5"/>
+                <path d="M 250 280 A 100 100 0 0 0 350 280" stroke="#9e9e9e" stroke-width="3" fill="none" stroke-dasharray="5"/>
+                <circle cx="150" cy="280" r="5" fill="#9e9e9e"/><circle cx="350" cy="280" r="5" fill="#9e9e9e"/>
+              </g>
+              <g class="step-elem" data-min-step="2">
+                <path d="M 150 280 A 130 130 0 0 1 270 160" stroke="#e53935" stroke-width="3" fill="none" stroke-dasharray="6"/>
+                <path d="M 350 280 A 130 130 0 0 0 230 160" stroke="#e53935" stroke-width="3" fill="none" stroke-dasharray="6"/>
+                <circle cx="250" cy="196" r="6" fill="#e53935"/>
+              </g>
+              <g class="step-elem" data-min-step="3">
+                <line x1="250" y1="280" x2="250" y2="30" stroke="#e53935" stroke-width="3" stroke-dasharray="5"/>
+                <rect x="250" y="260" width="20" height="20" fill="none" stroke="#e53935" stroke-width="2"/>
+              </g>
+              <g class="step-elem" data-min-step="4">
+                <circle cx="250" cy="130" r="5" fill="#1e88e5"/> <path d="M 150 280 A 120 120 0 0 1 170 120" stroke="#1e88e5" stroke-width="3" fill="none" stroke-dasharray="6"/>
+                <path d="M 250 130 A 120 120 0 0 0 120 200" stroke="#1e88e5" stroke-width="3" fill="none" stroke-dasharray="6"/>
+              </g>
+              <g class="step-elem" data-min-step="5">
+                <circle cx="144" cy="174" r="7" fill="#1e88e5"/>
+              </g>
+              <g class="step-elem" data-min-step="6">
+                <line x1="250" y1="280" x2="70" y2="100" stroke="#43a047" stroke-width="4"/>
+                <path d="M 320 280 A 70 70 0 0 0 190 220" stroke="#43a047" stroke-width="2" fill="none"/>
+                <text x="280" y="220" fill="#43a047" font-weight="bold" font-size="20">135°</text>
+              </g>
+            </svg>
+          </div>
+          <div class="geom-controls">
+            <button class="btn-geom" id="btn-prev-q13" onclick="changeGeomStep('q13', -1)">◂ Passado</button>
+            <div class="geom-text" id="text-q13">Passo 0: Reta com vértice central V.</div>
+            <button class="btn-geom" id="btn-next-q13" onclick="changeGeomStep('q13', 1)">Próximo Passo ▸</button>
+          </div>
+        </div>
+
+        <button class="btn btn-steps" onclick="toggleSteps(this)" style="margin-top:0">Ver Guia Detalhado do Compasso</button>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Construção Prática</div><div class="step-desc">
+            <b>1.</b> <b>Ponta seca</b> no vértice central <b>V</b>. Faça uma pequena abertura e marque um corte na linha à direita e outro à esquerda.<br>
+            <b>2.</b> <b>Ponta seca</b> no corte da direita, abra o compasso um pouco além do centro, faça um arco no alto. Repita com a <b>ponta seca</b> no corte da esquerda para formar um <b>X</b> vermelho no teto.<br>
+            <b>3.</b> Ligue o <b>X</b> ao centro com a régua (Perpendicular). Criámos dois paredões de 90°.<br>
+            <b>4.</b> Trabalhando só do lado esquerdo: <b>Ponta seca</b> na base (corte da esquerda), faça um arco azul. <b>Ponta seca</b> na linha vertical (mesma altura), cruze o arco.<br>
+            <b>5.</b> A Bissetriz corta o 90° esquerdo em 45°. Somando-se ao bloco direito inteiro (90°), forma-se a asa gigante de 135°!
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-14">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 14</div><div class="q-title">Opostos Pelo Vértice e Adjacentes</div></div>
+      <div class="q-body">
+        <div class="q-problem">Na figura formada por duas retas que formam um X, os ângulos opostos medem $\frac{3x}{2}+50^{\circ}$ e $2x+30^{\circ}$. O ângulo vizinho na mesma reta é chamado de $y$. Calcule as incógnitas $x$ e $y$.</div>
+        <div class="interactive-area"><input type="text" placeholder="As duas incógnitas (ex: 40, 70)" data-answer="40,70"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Passo 1: A Regra da Tesoura (OPV)</div><div class="step-desc">Ângulos Opostos Pelo Vértice são um espelho do outro, logo são perfeitamente **iguais**. Lembre que $\frac{3}{2}$ é a mesma coisa de ler 1,5.</div><div class="step-math">$\frac{3x}{2} + 50 = 2x + 30 \Rightarrow 1,5x + 50 = 2x + 30$<br>$50 - 30 = 2x - 1,5x$<br>$20 = 0,5x \Rightarrow \mathbf{x = 40^{\circ}}$.</div></div>
+          <div class="step"><div class="step-label">Passo 2: Resolvendo o Vizinho (Y)</div><div class="step-desc">Se $x=40$, a "boca" oposta mede $2(40) + 30 = 110^{\circ}$. Ora, a reta completa por fora é uma linha reta, formando 180°. Se o ângulo da frente ocupa 110, o vizinho (y) vai ficar com a sobra!</div><div class="step-math"> $y = 180^{\circ} - 110^{\circ} = \mathbf{70^{\circ}}$.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-15">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 15</div><div class="q-title">Adjacentes Apoiados em Linha Reta</div></div>
+      <div class="q-body">
+        <div class="q-problem">Dois ângulos colados têm os seus lados exteriores descansando exatamente em linha reta. O primeiro deles mede algebraicamente $(7x-10)$° e o segundo $(2x+10)$°. Calcule a medida final de cada um.</div>
+        <div class="interactive-area"><input type="text" placeholder="As duas medidas (ex: 130, 50)" data-answer="130,50"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">A Lei Suplementar da Linha Reta</div><div class="step-desc">Quando os limites externos dos ângulos formam uma linha reta, isso é equivalente a meia-volta no círculo, cravando **180°**. É só somar todo mundo e igualar a esse número.</div><div class="step-math">$(7x-10) + (2x+10) = 180^{\circ}$<br>O -10 anula o +10 perfeitamente!<br>$9x = 180 \Rightarrow \mathbf{x = 20^{\circ}}$</div></div>
+          <div class="final-answer">Trocando o "X" na conta inicial por 20:<br>Fatia Um: $7(20)-10 = 140 - 10 = \mathbf{130^{\circ}}$.<br>Fatia Dois: $2(20)+10 = 40 + 10 = \mathbf{50^{\circ}}$.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-16">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 16</div><div class="q-title">Volta Completa: Disputa do Maior</div></div>
+      <div class="q-body">
+        <div class="q-problem">Quatro ângulos estão grudados ao redor de um pino, fechando a volta completa. Eles medem $(5x+30)$°, $(2x-15)$°, $(8x-75)$° e $6x$. Identifique e informe a medida do maior de todos.</div>
+        <div class="interactive-area"><input type="text" placeholder="Qual o maior ângulo em graus?" data-answer="130"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Fechando o Círculo</div><div class="step-desc">Uma volta completa soma **360°**.</div><div class="step-math">Soma das Letras: $5x+2x+8x+6x = 21x$<br>Soma dos Números: $30 - 15 - 75 = -60$<br>A Equação: $21x - 60 = 360$<br>$21x = 360 + 60 \Rightarrow 21x = 420 \Rightarrow \mathbf{x = 20^{\circ}}$</div></div>
+          <div class="final-answer">Injetamos o 20 em cada ângulo:<br>A: $5(20)+30 = \mathbf{130^{\circ}}$<br>B: $2(20)-15 = 25^{\circ}$<br>C: $8(20)-75 = 85^{\circ}$<br>D: $6(20) = 120^{\circ}$<br>O grande campeão em tamanho é o de **130 graus**.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-17">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 17</div><div class="q-title">Sistema Sexagesimal</div></div>
+      <div class="q-body">
+        <div class="q-problem">Lembrando que 1° possui 60' (minutos) e 1' possui 60" (segundos), calcule:</div>
+        
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('slide-17', 'tab-17a', this)">Letra A (Complemento)</button>
+          <button class="tab-btn" onclick="switchTab('slide-17', 'tab-17b', this)">Letra B (Suplemento)</button>
+        </div>
+
+        <div id="tab-17a" class="tab-content active">
+          <div class="step-math" style="margin-bottom: 15px;">a) O complemento exato de 85°22'35"</div>
+          <button class="btn btn-steps" style="margin-top: 0" onclick="toggleSteps(this)">Entender a Lógica (Empréstimo)</button>
+          <div class="solution-steps">
+            <div class="step"><div class="step-label">Buscando do "Nada"</div><div class="step-desc">Para subtrair minutos de 90° limpos, usamos o "empréstimo de vizinho": o 90° empresta um grau e vira 89°. Aquele 1 grau vira 60 minutos, que doa 1 pro segundo, virando 59'. Formato mágico: **89°59'60"**.</div><div class="step-math">$$89^{\circ}59'60'' - 85^{\circ}22'35''$$<br>Graus: $89 - 85 = 4^{\circ}$<br>Minutos: $59 - 22 = 37'$<br>Segundos: $60 - 35 = 25''$</div></div>
+            <div class="final-answer">A resposta é: **4°37'25"**.</div>
+          </div>
+        </div>
+
+        <div id="tab-17b" class="tab-content">
+          <div class="step-math" style="margin-bottom: 15px;">b) O suplemento exato de 165°38'45"</div>
+          <button class="btn btn-steps" style="margin-top: 0" onclick="toggleSteps(this)">Entender a Lógica (Empréstimo)</button>
+          <div class="solution-steps">
+            <div class="step"><div class="step-label">O Banco de Empréstimo</div><div class="step-desc">Quebramos o redondo do 180 usando a mesma lógica. O gabarito visual vira: **179°59'60"**.</div><div class="step-math">$$179^{\circ}59'60'' - 165^{\circ}38'45''$$<br>Graus: $179 - 165 = 14^{\circ}$<br>Minutos: $59 - 38 = 21'$<br>Segundos: $60 - 45 = 15''$</div></div>
+            <div class="final-answer">A resposta é: **14°21'15"**.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-18">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 18</div><div class="q-title">Decodificando Português para Álgebra (Parte 1)</div></div>
+      <div class="q-body">
+        <div class="q-problem">O dobro da medida do complemento de um ângulo, aumentado de 40°, é exatamente igual a medida do seu suplemento. Qual o tamanho desse ângulo misterioso?</div>
+        <div class="interactive-area"><input type="text" placeholder="Qual o ângulo x?" data-answer="40"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Dicionário Matemático</div><div class="step-desc">**Complemento** = $(90 - x)$. **Suplemento** = $(180 - x)$. "Dobro" = Multiplicar por 2 fora do parêntese. "Aumentado" = Sinal de $+$.</div><div class="step-math">Formato Final: $2 \times (90-x) + 40 = (180 - x)$</div></div>
+          <div class="step"><div class="step-label">Faca Quente na Equação</div><div class="step-math">$180 - 2x + 40 = 180 - x$<br>Soma o 180 com o 40: $220 - 2x = 180 - x$</div></div>
+          <div class="final-answer">Passando letras pra esquerda e números pra direita: $-2x + x = 180 - 220 \Rightarrow -x = -40$. A medida é **40 graus**.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-19">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 19</div><div class="q-title">Decodificando Português para Álgebra (Parte 2)</div></div>
+      <div class="q-body">
+        <div class="q-problem">O quíntuplo do complemento de um ângulo é igual ao dobro do suplemento dele mesmo. Que ângulo é esse?</div>
+        <div class="interactive-area"><input type="text" placeholder="Qual a medida x?" data-answer="30"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">Montando e Distribuindo</div><div class="step-math">Traduzido: $5 \times (90-x) = 2 \times (180-x)$<br>Multiplicado: $450 - 5x = 360 - 2x$</div></div>
+          <div class="final-answer">Jogamos as letras para a direita para ficarem positivas: $450 - 360 = 5x - 2x \Rightarrow 90 = 3x \Rightarrow \mathbf{x = 30^{\circ}}$.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-20">
+    <div class="q-card">
+      <div class="q-header"><div class="q-num">Questão 20</div><div class="q-title">Razões e Proporções em Ângulos</div></div>
+      <div class="q-body">
+        <div class="q-problem">Dois ângulos são suplementares. A proporção do menor para o maior é exatamente na razão de 2 para 7. Informe o valor real de cada um.</div>
+        <div class="interactive-area"><input type="text" placeholder="Respostas (ex: 40, 140)" data-answer="40,140"><button class="btn btn-check" onclick="checkAnswer(this)">Verificar</button><span class="feedback"></span><button class="btn btn-steps" onclick="toggleSteps(this)">Entender a Lógica</button></div>
+        <div class="solution-steps">
+          <div class="step"><div class="step-label">A Constante Universal "k"</div><div class="step-desc">Em proporções, eles crescem juntos com base num fator fixo "k". O menor é $2k$ e o maior é $7k$. Como são Suplementares, a soma é 180°.</div><div class="step-math">$2k + 7k = 180^{\circ}$<br>$9k = 180^{\circ} \Rightarrow \mathbf{k = 20^{\circ}}$</div></div>
+          <div class="final-answer">Você não achou o ângulo, achou o peso da fatia (k). Menor: $2 \times 20 = \mathbf{40^{\circ}}$. Maior: $7 \times 20 = \mathbf{140^{\circ}}$. Fim de trilha!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ====== NAVEGAÇÃO RÁPIDA (QUICK NAV) ====== */
+  let slideAtual = 1;
+  const totalSlides = 20;
+
+  function goToSlide(num) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    
+    document.getElementById(`slide-${num}`).classList.add('active');
+    document.getElementById(`nav-btn-${num}`).classList.add('active');
+    slideAtual = num;
+
+    const navBtn = document.getElementById(`nav-btn-${num}`);
+    const navBar = document.getElementById('topNav');
+    navBar.scrollTo({ left: navBtn.offsetLeft - (navBar.clientWidth / 2) + 20, behavior: 'smooth' });
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ====== PLAYER DE CONSTRUÇÃO DE GEOMETRIA (SVG) ====== */
+  const geomStates = {
+    q10: { step: 0, max: 5, texts: [
+      "Passo 0: Ângulo original e a nova reta base (com o vértice Q demarcado).",
+      "Passo 1: Coloque a ponta seca (agulha) no vértice B. Abra o compasso e faça um arco cortando as duas linhas.",
+      "Passo 2: Com a mesma abertura, posicione a ponta seca no vértice Q e trace um arco longo (uma meia-lua).",
+      "Passo 3: Volte ao original. Coloque a ponta seca num corte e o grafite no outro para medir a 'boca' do ângulo (linha pontilhada).",
+      "Passo 4: Trave o compasso. Vá para o desenho novo, coloque a ponta seca onde o arco cruza o chão e marque um X cortando o arco maior.",
+      "Passo 5: Use a régua para ligar o vértice Q até o X recém-criado. O ângulo foi clonado perfeitamente!"
+    ]},
+    q11: { step: 0, max: 4, texts: [
+      "Passo 0: O segmento de reta base (A-B) pronto para ser cortado ao meio.",
+      "Passo 1: Posicione a ponta seca em A. Abra o compasso visivelmente mais do que a metade da reta. Trace uma grande meia-lua vermelha.",
+      "Passo 2: REGRA DE OURO: Não altere a abertura! Ponha a ponta seca em B e trace a meia-lua azul.",
+      "Passo 3: As duas luas cruzaram-se, formando um ponto de interseção (X) no topo e outro no chão.",
+      "Passo 4: Alinhe a régua e conecte os pontos de interseção. A linha verde (Mediatriz) cortou a reta em exatos 90°!"
+    ]},
+    q12: { step: 0, max: 9, texts: [
+      "Passo 0: A reta base com o vértice inicial V. Vamos achar 15° fatiando 60° duas vezes.",
+      "Passo 1: Ponta seca no vértice V. Trace um grande arco cinzento subindo a partir da linha.",
+      "Passo 2: Mantenha a abertura! Ponta seca onde o arco tocou o chão. Faça um corte sobre o arco cinzento. Esse X marca os 60°.",
+      "Passo 3: A linha fantasma dos 60 graus foi encontrada (a tracejado).",
+      "Passo 4: Para achar 30°: Ponta seca no corte do chão, faça um pequeno arco. Ponta seca na marca dos 60°, corte esse arco.",
+      "Passo 5: Ponta seca na marcação inferior, ponta seca na superior. O X gerado marca a metade exata (Bissetriz).",
+      "Passo 6: A linha fantasma azul dos 30 graus nasceu no cruzamento.",
+      "Passo 7: Última Bissetriz (para 15°): Ponta seca na marca do chão, faça um arco amarelo. Ponta seca onde a linha de 30° cruzou o arco original.",
+      "Passo 8: Corte o arco amarelo. O novo X marca a metade de 30.",
+      "Passo 9: Linha final verde traçada desde o vértice até ao último X. Temos 15 graus perfeitamente construídos!"
+    ]},
+    q13: { step: 0, max: 6, texts: [
+      "Passo 0: Linha reta longa com o vértice central V. Para obter 135°, vamos somar 90° e 45°.",
+      "Passo 1: Ponta seca no vértice V. Faça um pequeno arco à direita e outro à esquerda para marcar dois pontos de apoio distantes iguais.",
+      "Passo 2: Ponta seca no apoio direito, abra mais de metade e trace um arco no alto. Repita com a ponta seca no apoio esquerdo para formar um X vermelho.",
+      "Passo 3: Ligue o X ao vértice V. Acabou de construir uma Perpendicular (formando 90° tanto à direita como à esquerda).",
+      "Passo 4: Deixe o lado direito intacto. No lado esquerdo, coloque a ponta seca na marca do chão e trace um arco azul. Ponta seca na marca da parede (90°), corte o arco.",
+      "Passo 5: O cruzamento azul marca a Bissetriz, fatiando os 90° da esquerda em dois de 45°.",
+      "Passo 6: A fatia sólida de 90° da direita, somada à nova fatia de 45° da esquerda, formam o grande ângulo verde de 135°!"
+    ]}
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    ['q10', 'q11', 'q12', 'q13'].forEach(q => renderGeomStep(q));
+  });
+
+  function changeGeomStep(qId, dir) {
+    let state = geomStates[qId];
+    state.step += dir;
+    if(state.step < 0) state.step = 0;
+    if(state.step > state.max) state.step = state.max;
+    renderGeomStep(qId);
+  }
+
+  function renderGeomStep(qId) {
+    let state = geomStates[qId];
+    document.getElementById(`text-${qId}`).textContent = state.texts[state.step];
+    document.getElementById(`btn-prev-${qId}`).disabled = (state.step === 0);
+    document.getElementById(`btn-next-${qId}`).disabled = (state.step === state.max);
+
+    document.querySelectorAll(`#svg-${qId} .step-elem`).forEach(el => {
+      let min = parseInt(el.getAttribute('data-min-step') || 0);
+      el.style.opacity = (state.step >= min) ? '1' : '0';
+    });
+  }
+
+  /* ====== LÓGICA DAS ABAS ====== */
+  let desmosCalculator; 
+
+  function switchTab(groupId, tabId, btnElement) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    group.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    group.querySelector(`#${tabId}`).classList.add('active');
+    btnElement.classList.add('active');
+  }
+
+  function switchTabWithDesmos(groupId, tabId, btnElement, eq1, eq2) {
+    switchTab(groupId, tabId, btnElement);
+    if(desmosCalculator) {
+      desmosCalculator.setExpression({ id: 'eq1', latex: eq1 });
+      desmosCalculator.setExpression({ id: 'eq2', latex: eq2 });
+    }
+  }
+
+  /* ====== AVALIAÇÃO DE RESPOSTAS ====== */
+  function checkAnswer(button) {
+    const container = button.parentElement;
+    const input = container.querySelector('input');
+    const feedback = container.querySelector('.feedback');
+    const expectedRaw = input.getAttribute('data-answer');
+    
+    if (!expectedRaw || input.value.trim() === '') return;
+    
+    const expected = expectedRaw.toLowerCase().replace(/\s+/g, '').split(',');
+    const userValue = input.value.toLowerCase().replace(/\s+/g, '');
+    let isCorrect = false;
+    
+    if (expectedRaw.includes('(')) {
+       isCorrect = userValue.includes(expectedRaw.replace(/\s+/g, ''));
+    } else {
+       isCorrect = expected.every(val => userValue.includes(val));
+    }
+    
+    if (isCorrect) {
+      feedback.textContent = 'Excelente! Conta certa! ✅';
+      feedback.className = 'feedback correct';
+      input.style.borderColor = 'var(--success)';
+      const stepsDiv = container.nextElementSibling;
+      const stepBtn = container.querySelector('.btn-steps');
+      if(stepsDiv && !stepsDiv.classList.contains('active')) {
+        stepsDiv.classList.add('active');
+        if(stepBtn) stepBtn.textContent = 'Ocultar Lógica';
+      }
+    } else {
+      feedback.textContent = 'Ops, deu ruim. Tente de novo ou abra os passos da conta! ❌';
+      feedback.className = 'feedback incorrect';
+      input.style.borderColor = 'var(--error)';
+    }
+  }
+
+  function toggleSteps(button) {
+    const stepsDiv = button.parentElement.nextElementSibling || button.nextElementSibling;
+    if (stepsDiv.classList.contains('active')) {
+      stepsDiv.classList.remove('active');
+      button.textContent = button.textContent.replace('Ocultar', 'Entender').replace('Ocultar', 'Ver');
+    } else {
+      stepsDiv.classList.add('active');
+      button.textContent = button.textContent.replace('Entender', 'Ocultar').replace('Ver', 'Ocultar');
+    }
+  }
+
+  document.querySelectorAll('.interactive-area input').forEach(input => {
+    input.addEventListener('keypress', function (e) { if (e.key === 'Enter') checkAnswer(this.nextElementSibling); });
+  });
+
+  window.onload = function() {
+    var elt = document.getElementById('desmos-calculator');
+    desmosCalculator = Desmos.GraphingCalculator(elt, { expressions: true, settingsMenu: false, zoomButtons: true });
+    desmosCalculator.setExpression({ id: 'eq1', latex: '2x+y=0' });
+    desmosCalculator.setExpression({ id: 'eq2', latex: '3x+y=-2' });
+  };
+</script>
+
+</body>
+</html>
